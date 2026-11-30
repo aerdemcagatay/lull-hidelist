@@ -1,4 +1,4 @@
-// copied from lull@fbe0f55
+// copied from lull@8071b58
 // Imports only ./safety: this file is copied verbatim to another repo.
 import { SAFETY_SAMPLES } from './safety.ts';
 

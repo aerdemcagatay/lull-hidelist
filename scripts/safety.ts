@@ -1,4 +1,4 @@
-// copied from lull@fbe0f55
+// copied from lull@8071b58
 // No imports: this file is copied verbatim to another repo.
 type SiteName = 'instagram' | 'x';
 
@@ -13,6 +13,8 @@ export const SAFETY_PATHS: Record<SiteName, string[]> = {
     '^/account/',
     '^/login/',
     '^/logout/',
+    '^/i/oauth2/',
+    '^/oauth/',
   ],
 };
 
@@ -25,7 +27,15 @@ export const SAFETY_SAMPLES: Record<SiteName, string[]> = {
     '/accounts/edit/',
     '/challenge/x/',
   ],
-  x: ['/messages/', '/i/chat/', '/i/flow/login/', '/settings/account/', '/login/'],
+  x: [
+    '/messages/',
+    '/i/chat/',
+    '/i/flow/login/',
+    '/settings/account/',
+    '/login/',
+    '/i/oauth2/authorize/',
+    '/oauth/authorize/',
+  ],
 };
 
 const DM_PATHS: Record<SiteName, string[]> = {
