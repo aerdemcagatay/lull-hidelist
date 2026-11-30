@@ -36,7 +36,8 @@ jobs:
       - run: |
           mkdir -p _site/v1
           cp v1/*.json _site/v1/
-          for f in *.html; do [ -e "$f" ] && cp "$f" _site/; done || true
+          shopt -s nullglob
+          for f in *.html; do cp "$f" _site/; done
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site

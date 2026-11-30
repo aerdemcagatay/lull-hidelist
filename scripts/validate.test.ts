@@ -19,6 +19,14 @@ test('a file with a lower or equal version fails', () => {
   assert.equal(checkList(x, 'x', x.version + 5), 'version-not-higher');
 });
 
+test('content identical to the live list passes; changed content still needs a higher version', () => {
+  const x = load('x');
+  const live = structuredClone(x);
+  assert.equal(checkList(x, 'x', x.version, live), null);
+  assert.equal(checkList({ ...x, hide: [...x.hide, '.extra'] }, 'x', x.version, live), 'version-not-higher');
+  assert.equal(checkList({ ...x, hide: ['body'] }, 'x', x.version, { ...x, hide: ['body'] }), 'selector');
+});
+
 test('a file hiding body fails', () => {
   const x = { ...load('x'), hide: ['body'] };
   assert.equal(checkList(x, 'x', 0), 'selector');
