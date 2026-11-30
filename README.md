@@ -4,12 +4,16 @@ Remote hide lists for the Lull browser extension, served from GitHub Pages at
 `https://aerdemcagatay.github.io/lull-hidelist/v1/<site>.json` (`instagram`, `x`).
 
 Every push to `main` is validated first (same rules the extension applies, plus a
-Chromium `CSS.supports` check on each selector). If validation fails, nothing deploys.
+Chromium `CSS.supports` check on each hide and note selector). If validation fails,
+nothing deploys.
 
 ## Ship a fix
 
 1. Edit `v1/instagram.json` or `v1/x.json`.
-2. Bump `version` (must be higher than the live one) and `updated`.
+2. Bump `version` and `updated`. The version must be higher than the live one AND higher
+   than the version bundled in the latest extension release (`hidelist/<site>.json` in
+   lull); clients ignore a remote list that is not newer than their bundled copy. The
+   validator only checks the live version.
 3. `npm ci && npx playwright install chromium && npm test && node scripts/validate.ts`
    (`--offline` skips the live version check).
 4. Push to `main`.
