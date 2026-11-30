@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { checkList } from './validate.ts';
+import { checkList, cssSelectors, firstUnsupported } from './validate.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const load = (site: string) => JSON.parse(readFileSync(`${root}v1/${site}.json`, 'utf8'));
@@ -51,4 +51,12 @@ test('copied validator files differ from lull only by header and import', { time
     assert.match(copy.split('\n')[0], /^\/\/ copied from lull@[0-9a-f]{7,}$/);
     assert.equal(norm(copy), readFileSync(new URL(theirs, lull), 'utf8'), mine);
   }
+});
+
+test('the CSS check covers note selectors as the extension uses them (::before)', { timeout: 30000 }, async () => {
+  const list = { hide: ['a.ok'], notes: { 'a:not-a-real-pseudo': 'Hi' } };
+  assert.deepEqual(cssSelectors(list), ['a.ok', 'a:not-a-real-pseudo::before']);
+  assert.deepEqual(cssSelectors({ hide: ['a.ok'] }), ['a.ok']);
+  assert.equal(await firstUnsupported(cssSelectors(list)), 1);
+  assert.equal(await firstUnsupported(cssSelectors(load('x'))), -1);
 });

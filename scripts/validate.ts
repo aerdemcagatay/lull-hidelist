@@ -30,8 +30,13 @@ export async function liveList(site: Site): Promise<{ version: number; raw: unkn
   return { version: v, raw };
 }
 
-/** Index of the first hide selector Chromium cannot parse, or -1. */
-async function firstUnsupported(selectors: string[]): Promise<number> {
+/** Every selector the extension feeds to CSS: hide rules, and note keys as `::before`. */
+export function cssSelectors(list: { hide: string[]; notes?: Record<string, string> }): string[] {
+  return [...list.hide, ...Object.keys(list.notes ?? {}).map((s) => `${s}::before`)];
+}
+
+/** Index of the first selector Chromium cannot parse, or -1. */
+export async function firstUnsupported(selectors: string[]): Promise<number> {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
@@ -51,7 +56,7 @@ async function main(offline: boolean): Promise<number> {
     const live = offline ? null : await liveList(site);
     const rule =
       checkList(raw, site, live?.version ?? 0, live?.raw) ??
-      ((await firstUnsupported(raw.hide)) >= 0 ? 'css-unsupported' : null);
+      ((await firstUnsupported(cssSelectors(raw))) >= 0 ? 'css-unsupported' : null);
     if (rule) {
       console.error(`FAIL ${site}: ${rule}`);
       failed = true;
