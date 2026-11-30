@@ -1,0 +1,46 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { checkList } from './validate.ts';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const load = (site: string) => JSON.parse(readFileSync(`${root}v1/${site}.json`, 'utf8'));
+
+test('committed files pass against version 0', () => {
+  assert.equal(checkList(load('instagram'), 'instagram', 0), null);
+  assert.equal(checkList(load('x'), 'x', 0), null);
+});
+
+test('a file with a lower or equal version fails', () => {
+  const x = load('x');
+  assert.equal(checkList(x, 'x', x.version), 'version-not-higher');
+  assert.equal(checkList(x, 'x', x.version + 5), 'version-not-higher');
+});
+
+test('a file hiding body fails', () => {
+  const x = { ...load('x'), hide: ['body'] };
+  assert.equal(checkList(x, 'x', 0), 'selector');
+});
+
+test('a deny pattern matching a safety path fails', () => {
+  const x = { ...load('x'), deny: ['^/messages/'] };
+  assert.equal(checkList(x, 'x', 0), 'safety');
+});
+
+test('CLI --offline passes on the committed files', () => {
+  const r = spawnSync(process.execPath, ['scripts/validate.ts', '--offline'], { cwd: root, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test('copied validator files differ from lull only by header and import', { timeout: 20000 }, (t) => {
+  const lull = new URL('../../lull/utils/', import.meta.url);
+  if (!existsSync(new URL('safety.ts', lull))) return t.skip('../lull not present');
+  const norm = (s: string) => s.split('\n').slice(1).join('\n').replace("from './safety.ts'", "from './safety'");
+  for (const [mine, theirs] of [['hidelist-validate.ts', 'hidelist-validate.ts'], ['safety.ts', 'safety.ts']]) {
+    const copy = readFileSync(new URL(mine, import.meta.url), 'utf8');
+    assert.match(copy.split('\n')[0], /^\/\/ copied from lull@[0-9a-f]{7,}$/);
+    assert.equal(norm(copy), readFileSync(new URL(theirs, lull), 'utf8'), mine);
+  }
+});

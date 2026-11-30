@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "site": "instagram",
+  "version": 3,
+  "updated": "2026-11-30",
+  "minExtensionVersion": "0.0.0",
+  "hide": [
+    "a[href^='/reels/']",
+    "a[href^='/explore/']:not([href^='/explore/tags/']):not([href^='/explore/search/'])",
+    "[data-testid=suggested-post]",
+    "[data-testid=suggested-for-you]",
+    "a[href$='/liked_by/']",
+    "[data-testid=view-count]"
+  ],
+  "deny": ["^/(\\?.*)?$", "^/reels/", "^/explore/$"]
+}

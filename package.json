@@ -1,0 +1,7 @@
+{
+  "name": "lull-hidelist",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test scripts/*.test.ts", "validate": "node scripts/validate.ts" },
+  "devDependencies": { "@playwright/test": "1.65.1" }
+}

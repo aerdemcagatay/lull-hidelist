@@ -1,0 +1,29 @@
+# lull-hidelist
+
+Remote hide lists for the Lull browser extension, served from GitHub Pages at
+`https://aerdemcagatay.github.io/lull-hidelist/v1/<site>.json` (`instagram`, `x`).
+
+Every push to `main` is validated first (same rules the extension applies, plus a
+Chromium `CSS.supports` check on each selector). If validation fails, nothing deploys.
+
+## Ship a fix
+
+1. Edit `v1/instagram.json` or `v1/x.json`.
+2. Bump `version` (must be higher than the live one) and `updated`.
+3. `npm ci && npx playwright install chromium && npm test && node scripts/validate.ts`
+   (`--offline` skips the live version check).
+4. Push to `main`.
+
+## Roll back
+
+Republish the old content with a HIGHER `version`. Clients ignore any version that is not
+higher than what they hold, and the validator rejects it too, so reverting the version
+number does not work.
+
+## Setup
+
+In the repo settings, set Pages source to "GitHub Actions" (never "Deploy from branch").
+The workflow publishes only `v1/*.json` and root `*.html`.
+
+`scripts/hidelist-validate.ts` and `scripts/safety.ts` are copies from the lull repo; do not
+edit them here.

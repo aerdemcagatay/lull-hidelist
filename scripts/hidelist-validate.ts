@@ -1,0 +1,134 @@
+// copied from lull@fbe0f55
+// Imports only ./safety: this file is copied verbatim to another repo.
+import { SAFETY_SAMPLES } from './safety.ts';
+
+type Site = 'instagram' | 'x';
+interface HideList {
+  schema: 1;
+  site: Site;
+  version: number;
+  updated: string;
+  minExtensionVersion: string;
+  hide: string[];
+  deny: string[];
+  notes?: Record<string, string>;
+}
+
+const BAD_CHARS = ['{', '}', ';', '@', '/*', '<', ',', '\\'];
+// A type token is rejected anywhere unless directly followed by `[` (e.g. `html[data-x] .y`).
+// `.body` / `#main` are class/id names and fine. Attribute blocks are blanked first so
+// `[href*=x]` is not read as `*`.
+const BROAD_TOKEN = /(?<![\w.#-])(?:html|body|head|main|:root)(?![\w-])(?!\[)|\*(?!\[)/;
+// Residual: a deliberately broad selector like `[class]` still passes (owner-authored data).
+export function isSafeSelector(s: string): boolean {
+  if (BAD_CHARS.some((c) => s.includes(c))) return false;
+  const lower = s.toLowerCase().replace(/\[[^\]]*\]/g, '[]');
+  return /[[.#]/.test(lower) && !BROAD_TOKEN.test(lower);
+}
+
+// Pages no deny pattern may match, so a broad pattern cannot blank the whole site.
+const ORDINARY_SAMPLES: Record<Site, string[]> = {
+  instagram: ['/p/AbC123/', '/some.user/', '/reel/XyZ/'],
+  x: ['/home/', '/someuser/', '/someuser/status/123/'],
+};
+// Heuristic ReDoS guard: a group containing a quantifier that is itself repeated.
+const NESTED_QUANTIFIER = /\((?:[^()\\]|\\.)*[+*}](?:[^()\\]|\\.)*\)\s*[+*{]/;
+
+function versionParts(v: string): number[] | null {
+  return /^\d+(\.\d+)*$/.test(v) ? v.split('.').map(Number) : null;
+}
+
+function atMost(min: string, current: string): boolean {
+  const a = versionParts(min);
+  const b = versionParts(current);
+  if (!a || !b) return false;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const d = (a[i] ?? 0) - (b[i] ?? 0);
+    if (d !== 0) return d < 0;
+  }
+  return true;
+}
+
+function strings(v: unknown, max: number): v is string[] {
+  return (
+    Array.isArray(v) &&
+    v.length <= max &&
+    v.every((s) => typeof s === 'string' && s.length >= 1 && s.length <= 300)
+  );
+}
+
+const NOTE_TEXT = /^[\p{L}\p{N} .,:;'!?()-]+$/u;
+
+function validNotes(v: unknown): boolean {
+  if (v === undefined) return true;
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;
+  const e = Object.entries(v);
+  return (
+    e.length <= 5 &&
+    e.every(
+      ([k, t]) => isSafeSelector(k) && typeof t === 'string' && t.length <= 80 && NOTE_TEXT.test(t),
+    )
+  );
+}
+
+function compiles(p: string): RegExp | null {
+  try {
+    return new RegExp(p, 'i');
+  } catch {
+    return null;
+  }
+}
+
+/** Name of the first failed rule, or null when valid. Names only: never echo file content. */
+export function hideListFailure(
+  raw: unknown,
+  site: Site,
+  currentVersion: number,
+  extensionVersion: string,
+): string | null {
+  if (typeof raw !== 'object' || raw === null) return 'shape';
+  const r = raw as Record<string, unknown>;
+  if (r.schema !== 1) return 'schema';
+  if (r.site !== site) return 'site';
+  const v = r.version;
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < 1 || v > 1_000_000)
+    return 'version-invalid';
+  if (v <= currentVersion) return 'version-not-higher';
+  if (typeof r.minExtensionVersion !== 'string' || !atMost(r.minExtensionVersion, extensionVersion))
+    return 'minExtensionVersion';
+  if (typeof r.updated !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.updated)) return 'updated';
+  if (!strings(r.hide, 200)) return 'hide';
+  if (!strings(r.deny, 100)) return 'deny';
+  if (!r.hide.every(isSafeSelector)) return 'selector';
+  if (!validNotes(r.notes)) return 'notes-invalid';
+  const regexes = r.deny.map(compiles);
+  if (regexes.some((x) => x === null)) return 'regex';
+  if (r.deny.some((p) => NESTED_QUANTIFIER.test(p))) return 'deny-nested-quantifier';
+  const hits = (samples: string[]) => regexes.some((x) => samples.some((p) => x!.test(p)));
+  if (hits(SAFETY_SAMPLES[site])) return 'safety';
+  if (hits(ORDINARY_SAMPLES[site])) return 'deny-blocks-ordinary-page';
+  return null;
+}
+
+// Copy known fields only, so unknown keys never reach the cache.
+export const pick = (r: HideList): HideList => ({
+  ...(r.notes === undefined ? {} : { notes: r.notes }),
+  schema: r.schema,
+  site: r.site,
+  version: r.version,
+  updated: r.updated,
+  minExtensionVersion: r.minExtensionVersion,
+  hide: r.hide,
+  deny: r.deny,
+});
+
+export function validateHideList(
+  raw: unknown,
+  site: Site,
+  currentVersion: number,
+  extensionVersion: string,
+): HideList | null {
+  return hideListFailure(raw, site, currentVersion, extensionVersion) === null
+    ? pick(raw as HideList)
+    : null;
+}

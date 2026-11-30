@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "site": "x",
+  "version": 2,
+  "updated": "2026-11-30",
+  "minExtensionVersion": "0.0.0",
+  "hide": [
+    "[data-testid='sidebarColumn']",
+    "[data-testid=sidebarColumn] [data-testid=trend]",
+    "[data-testid=sidebarColumn] [data-testid=UserCell]",
+    "[data-testid='reply'] span",
+    "[data-testid='like'] span",
+    "[data-testid='retweet'] span",
+    "html[data-lull-route=home] [data-testid=primaryColumn] [role=tablist] > [role=presentation]:first-child",
+    "html[data-lull-route=home] [data-testid=primaryColumn]:has([role=tablist] > [role=presentation]:first-child [role=tab][aria-selected=true]) [data-testid=cellInnerDiv]"
+  ],
+  "deny": ["^/explore/", "^/i/trends/"],
+  "notes": {
+    "html[data-lull-route=home] [data-testid=primaryColumn]:has([role=tablist] > [role=presentation]:first-child [role=tab][aria-selected=true]) section[role=region]": "Tap Following once; X remembers it."
+  }
+}
