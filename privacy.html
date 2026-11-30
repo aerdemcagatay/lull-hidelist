@@ -22,30 +22,38 @@
 <p>Lull is a browser extension that calms instagram.com and x.com. This page explains what data it handles and who is responsible for it.</p>
 
 <h2>Who is responsible</h2>
-<p>The controller is [[OWNER: company name]], [[OWNER: address]], registered with the Dutch Chamber of Commerce (KvK) under number [[OWNER: KvK number]]. Contact: <a href="mailto:[[OWNER: support email]]">[[OWNER: support email]]</a>.</p>
+<p>Lull is made and provided by [[OWNER: company name]]. Payments are processed by Stripe Managed Payments; the merchant of record shown at checkout is [[OWNER: merchant-of-record entity named in your signed Stripe Managed Payments terms, e.g. Link, LLC]].</p>
+<p>The controller for the data described here is [[OWNER: company name]], [[OWNER: address]], registered with the Dutch Chamber of Commerce (KvK) under number [[OWNER: KvK number]]. Contact: <a href="mailto:[[OWNER: support email]]">[[OWNER: support email]]</a>.</p>
 
 <h2>What stays on your device</h2>
-<p>Lull stores three things in your browser's extension storage and nowhere else: your settings, how much time you spend on instagram.com and x.com, and your licence key if you bought Pro. We never receive this data. Removing the extension deletes it.</p>
+<p>Lull stores three things in your browser's extension storage: your settings, how much time you spend on instagram.com and x.com, and your licence key if you bought Pro. To hide parts of those two sites and count your time, Lull reads page elements and page addresses (URLs) on instagram.com and x.com on your device. It never sends them anywhere. We never receive this data, and removing the extension deletes it.</p>
 <p>The legal basis is that the extension needs this data to do what you installed it for (GDPR Art. 6(1)(b)).</p>
 
 <h2>What the extension sends</h2>
-<p>Once a day the extension downloads a hide list: a small data file with page selectors for instagram.com and x.com. This is a plain GET request to GitHub Pages (GitHub, Inc., USA). GitHub sees your IP address and the usual request details, as with any web request, under its own privacy statement. The request carries no account, licence or usage data. We do not run this server, and we do not see who downloads the file.</p>
-<p>The extension sends nothing else. In particular, your licence key is checked on your device by a signature check. Nothing about your licence is sent to us or anyone else.</p>
+<p>Once a day the extension downloads a hide list: a small data file with page selectors for instagram.com and x.com. This is a plain GET request to GitHub Pages (GitHub, Inc., USA), a service provider that hosts the file for us. GitHub sees your IP address and the usual request details, as with any web request. The request carries no account, licence or usage data, and we do not see who downloads the file.</p>
+<p>The legal basis is our legitimate interest in keeping the extension working as the two sites change (Art. 6(1)(f)). You can object at any time (Art. 21). The on/off switches do not stop the download, so the way to stop it is to uninstall Lull.</p>
+<p>The extension sends nothing else. Your licence key is checked on your device by a signature check, and nothing about your licence is sent to us or anyone else.</p>
 
 <h2>Buying Pro</h2>
-<p>Pro is a one-time purchase. Payment runs on Stripe: Stripe is the merchant of record, and the seller of the service is Link, LLC (USA). It collects your payment details and email address and handles them under its own privacy policy. We do not see your card details.</p>
-<p>After payment, Stripe sends you to a licence page hosted on Cloudflare Workers (Cloudflare, Inc., USA). That page reads the paid Checkout Session once, signs your licence key and shows it to you. It stores nothing: no session, no key, no email address. Cloudflare may process technical request data such as your IP address to run the page, under its own privacy policy.</p>
+<p>Pro is a one-time purchase. Payments are processed by Stripe Managed Payments. Stripe collects your payment details and email address and handles them under its own privacy policy for the payment itself. We do not see your card details.</p>
+<p>After payment, Stripe sends you to a licence page that runs on Cloudflare Workers (Cloudflare, Inc., USA), a service provider acting for us. Each time that page is opened, it reads the paid Checkout Session from Stripe, signs your licence key and shows it to you. It stores nothing: no session, no key, no email address. Cloudflare processes technical request data such as your IP address to run the page.</p>
 <p>The legal basis is performing the purchase contract (Art. 6(1)(b)).</p>
+
+<h2>Purchase records</h2>
+<p>In the Stripe Dashboard we can see your purchase records: your email address, payment details such as the amount, date and the last digits of the card, and the Checkout Session. We use them to deliver and re-issue your licence key if you lose it, for our accounting and to handle refunds. The legal basis is the purchase contract (Art. 6(1)(b)) and our legal duty to keep tax records (Art. 6(1)(c)). We keep them for [[OWNER: retention period, e.g. 7 years for Dutch tax records]].</p>
 
 <h2>Support emails</h2>
 <p>If you write to us, we receive your email address and what you send. We use it only to answer you and keep it for [[OWNER: how long support emails are kept]]. The legal basis is our legitimate interest in answering you (Art. 6(1)(f)) or, if you are a customer, the contract.</p>
 <p>The "report a problem" link in Lull opens a draft in your own email app. Nothing is sent unless you send it, and you can read and edit the draft first.</p>
 
-<h2>What we keep</h2>
-<p>No server of ours keeps any user data. We have no accounts, no analytics and no advertising. We do not sell data or use it for anything other than what is described here.</p>
+<h2>What we do not do</h2>
+<p>Apart from the purchase records and support emails above, we keep no user data. Lull has no accounts, no analytics and no advertising. We do not sell data or use it for anything other than what is described here.</p>
+
+<h2>Transfers to the USA</h2>
+<p>GitHub, Stripe and Cloudflare are based in the USA, so your data can be transferred there. Safeguards: [[OWNER: transfer safeguard — e.g. EU-US Data Privacy Framework certification of GitHub, Stripe, Cloudflare; confirm each]].</p>
 
 <h2>Your rights</h2>
-<p>Under the GDPR you can ask us for access to, correction of, or deletion of your personal data, restrict or object to its use, and receive it in a portable form. Since we hold data only in support emails, write to <a href="mailto:[[OWNER: support email]]">[[OWNER: support email]]</a> and we will answer within one month. Data held by Stripe, GitHub or Cloudflare is handled by them under their own policies.</p>
+<p>Under the GDPR you can ask us for access to, correction of, or deletion of your personal data, restrict or object to its use, and receive it in a portable form. To use these rights, write to <a href="mailto:[[OWNER: support email]]">[[OWNER: support email]]</a> and we will answer within one month. Stripe also acts as a controller for the payment data it holds, so for that data you can use its own channels.</p>
 <p>You can also complain to the Dutch data protection authority, the Autoriteit Persoonsgegevens (<a href="https://autoriteitpersoonsgegevens.nl">autoriteitpersoonsgegevens.nl</a>), or to the authority in your own country.</p>
 
 <h2>Changes</h2>
