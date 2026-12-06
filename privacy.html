@@ -19,20 +19,25 @@
 <body>
 <h1>Lull privacy policy</h1>
 <p>Last updated: [[OWNER: date]]</p>
-<p>Lull is a browser extension that calms instagram.com and x.com. This page explains what data it handles and who is responsible for it.</p>
+<p>Lull is a browser extension that calms instagram.com, x.com and youtube.com. This page explains what data it handles and who is responsible for it.</p>
 
 <h2>Who is responsible</h2>
 <p>Lull is made and provided by [[OWNER: company name]]. Payments are processed by Stripe Managed Payments; the merchant of record shown at checkout is [[OWNER: merchant-of-record entity named in your signed Stripe Managed Payments terms, e.g. Link, LLC]].</p>
 <p>The controller for the data described here is [[OWNER: company name]], [[OWNER: address]], registered with the Dutch Chamber of Commerce (KvK) under number [[OWNER: KvK number]]. Contact: <a href="mailto:[[OWNER: support email]]">[[OWNER: support email]]</a>.</p>
 
 <h2>What stays on your device</h2>
-<p>Lull stores three things in your browser's extension storage: your settings, how much time you spend on instagram.com and x.com, and your licence key if you bought Pro. To hide parts of those two sites and count your time, Lull reads page elements and page addresses (URLs) on instagram.com and x.com on your device. It never sends them anywhere. We never receive this data, and removing the extension deletes it.</p>
+<p>Lull stores three things in your browser's extension storage: your settings, how much time you spend on instagram.com, x.com and youtube.com, and your licence key if you bought Pro. To hide parts of those sites and count your time, Lull reads page elements and page addresses (URLs) on instagram.com, x.com and youtube.com on your device. It never sends them anywhere. We never receive this data, and removing the extension deletes it.</p>
 <p>The legal basis is that the extension needs this data to do what you installed it for (GDPR Art. 6(1)(b)).</p>
 
 <h2>What the extension sends</h2>
-<p>Once a day the extension downloads a hide list: a small data file with page selectors for instagram.com and x.com. This is a plain GET request to GitHub Pages (GitHub, Inc., USA), a service provider that hosts the file for us. GitHub sees your IP address and the usual request details, as with any web request. The request carries no account, licence or usage data, and we do not see who downloads the file.</p>
-<p>The legal basis is our legitimate interest in keeping the extension working as the two sites change (Art. 6(1)(f)). You can object at any time (Art. 21). The on/off switches do not stop the download, so the way to stop it is to uninstall Lull.</p>
-<p>The extension sends nothing else. Your licence key is checked on your device by a signature check, and nothing about your licence is sent to us or anyone else.</p>
+<p>Once a day the extension downloads a hide list: a small data file with page selectors for each site: instagram.com, x.com and youtube.com. This is a plain GET request to GitHub Pages (GitHub, Inc., USA), a service provider that hosts the file for us. GitHub sees your IP address and the usual request details, as with any web request. The request carries no account, licence or usage data, and we do not see who downloads the file.</p>
+<p>The legal basis is our legitimate interest in keeping the extension working as the sites change (Art. 6(1)(f)). You can object at any time (Art. 21). The on/off switches do not stop the download, so the way to stop it is to uninstall Lull.</p>
+<p>Apart from the Videos downloads described below, the extension sends nothing else. Your licence key is checked on your device by a signature check, and nothing about your licence is sent to us or anyone else.</p>
+
+<h2>Videos (Pro)</h2>
+<p>Videos is a Pro feature. When you use it, Lull downloads from YouTube (Google, USA) the public feeds and thumbnails of the channels you added. When you add a channel, Lull also downloads that channel's or video's public page. YouTube sees your IP address and which channels you follow in Lull. Lull sends no cookies and no account data with these requests.</p>
+<p>The channel list stays on your device. The legal basis is that the extension needs these downloads to show the Videos page you asked for (Art. 6(1)(b)).</p>
+<p>On Instagram, Lull reads your username from Instagram's menu so that your own profile can stay open. The username stays on your device. Lull does not send it anywhere or include it in your export code.</p>
 
 <h2>Buying Pro</h2>
 <p>Pro is a one-time purchase. Payments are processed by Stripe Managed Payments. Stripe collects your payment details and email address and handles them under its own privacy policy for the payment itself. We do not see your card details.</p>
@@ -50,7 +55,7 @@
 <p>Apart from the purchase records and support emails above, we keep no user data. Lull has no accounts, no analytics and no advertising. We do not sell data or use it for anything other than what is described here.</p>
 
 <h2>Transfers to the USA</h2>
-<p>GitHub, Stripe and Cloudflare are based in the USA, so your data can be transferred there. Safeguards: [[OWNER: transfer safeguard — e.g. EU-US Data Privacy Framework certification of GitHub, Stripe, Cloudflare; confirm each]].</p>
+<p>GitHub, Google, Stripe and Cloudflare are based in the USA, so your data can be transferred there. Safeguards: [[OWNER: transfer safeguard — e.g. EU-US Data Privacy Framework certification of GitHub, Google, Stripe, Cloudflare; confirm each]].</p>
 
 <h2>Your rights</h2>
 <p>Under the GDPR you can ask us for access to, correction of, or deletion of your personal data, restrict or object to its use, and receive it in a portable form. To use these rights, write to <a href="mailto:[[OWNER: support email]]">[[OWNER: support email]]</a> and we will answer within one month. Stripe also acts as a controller for the payment data it holds, so for that data you can use its own channels.</p>
