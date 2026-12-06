@@ -2,7 +2,7 @@
   "schema": 1,
   "site": "instagram",
   "version": 4,
-  "updated": "2026-11-30",
+  "updated": "2026-12-06",
   "minExtensionVersion": "0.0.0",
   "hide": [
     "a[href^='/reels/']",
