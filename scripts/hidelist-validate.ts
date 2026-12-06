@@ -1,8 +1,8 @@
-// copied from lull@8071b58
+// copied from lull@24ea713
 // Imports only ./safety: this file is copied verbatim to another repo.
 import { SAFETY_SAMPLES } from './safety.ts';
 
-type Site = 'instagram' | 'x';
+type Site = 'instagram' | 'x' | 'youtube';
 interface HideList {
   schema: 1;
   site: Site;
@@ -12,25 +12,52 @@ interface HideList {
   hide: string[];
   deny: string[];
   notes?: Record<string, string>;
+  self?: string;
+  allow?: string[];
+  groups?: { comments?: string[] };
 }
 
 const BAD_CHARS = ['{', '}', ';', '@', '/*', '<', ',', '\\'];
 // A type token is rejected anywhere unless directly followed by `[` (e.g. `html[data-x] .y`).
 // `.body` / `#main` are class/id names and fine. Attribute blocks are blanked first so
 // `[href*=x]` is not read as `*`.
-const BROAD_TOKEN = /(?<![\w.#-])(?:html|body|head|main|:root)(?![\w-])(?!\[)|\*(?!\[)/;
+const BROAD_TOKEN =
+  /(?<![\w.#-])(?:html|body|head|main|:root|ytd-app|ytm-app|ytd-page-manager)(?![\w-])(?!\[)|\*(?!\[)/;
 // Residual: a deliberately broad selector like `[class]` still passes (owner-authored data).
-export function isSafeSelector(s: string): boolean {
+// A hyphenated type selector such as `ytd-shorts` (YouTube custom elements).
+const CUSTOM_ELEMENT = /(?<![\w.#:-])[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![\w-])/;
+// Tokens inside `:not(...)`, `:nth-child(n-1)` etc. are not the element the selector targets.
+function outsideParens(s: string): string {
+  let prev = '';
+  while (prev !== s) {
+    prev = s;
+    s = s.replace(/\([^()]*\)/g, '()');
+  }
+  return s;
+}
+export function isSafeSelector(s: string, customElements = false): boolean {
   if (BAD_CHARS.some((c) => s.includes(c))) return false;
   const lower = s.toLowerCase().replace(/\[[^\]]*\]/g, '[]');
-  return /[[.#]/.test(lower) && !BROAD_TOKEN.test(lower);
+  const specific =
+    /[[.#]/.test(lower) || (customElements && CUSTOM_ELEMENT.test(outsideParens(lower)));
+  return specific && !BROAD_TOKEN.test(lower);
 }
 
 // Pages no deny pattern may match, so a broad pattern cannot blank the whole site.
 const ORDINARY_SAMPLES: Record<Site, string[]> = {
   instagram: ['/p/AbC123/', '/some.user/', '/reel/XyZ/'],
   x: ['/home/', '/someuser/', '/someuser/status/123/'],
+  youtube: ['/watch/', '/results/', '/feed/subscriptions/', '/@somechannel/'],
 };
+// Instagram pages Lull keeps closed: an allow pattern must match none of them.
+const CLOSED_SAMPLES = [
+  '/',
+  '/reels/',
+  '/reels/a/',
+  '/explore/',
+  '/explore/search/',
+  '/explore/tags/a/',
+];
 // Heuristic ReDoS guard: a group containing a quantifier that is itself repeated.
 const NESTED_QUANTIFIER = /\((?:[^()\\]|\\.)*[+*}](?:[^()\\]|\\.)*\)\s*[+*{]/;
 
@@ -71,6 +98,21 @@ function validNotes(v: unknown): boolean {
   );
 }
 
+function validGroups(v: unknown, customElements: boolean): boolean {
+  if (v === undefined) return true;
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;
+  const e = Object.entries(v);
+  return (
+    e.length <= 8 &&
+    e.every(
+      ([k, g]) =>
+        /^[a-z]{1,20}$/.test(k) &&
+        strings(g, 100) &&
+        g.every((x) => isSafeSelector(x, customElements)),
+    )
+  );
+}
+
 function compiles(p: string): RegExp | null {
   try {
     return new RegExp(p, 'i');
@@ -99,8 +141,24 @@ export function hideListFailure(
   if (typeof r.updated !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.updated)) return 'updated';
   if (!strings(r.hide, 200)) return 'hide';
   if (!strings(r.deny, 100)) return 'deny';
-  if (!r.hide.every(isSafeSelector)) return 'selector';
+  if (!r.hide.every((x) => isSafeSelector(x, site === 'youtube'))) return 'selector';
   if (!validNotes(r.notes)) return 'notes-invalid';
+  if (
+    r.self !== undefined &&
+    (site !== 'instagram' ||
+      typeof r.self !== 'string' ||
+      r.self.length > 200 ||
+      !isSafeSelector(r.self))
+  )
+    return 'self';
+  if (r.allow !== undefined && !strings(r.allow, 50)) return 'allow';
+  if (r.allow?.length && site !== 'instagram') return 'allow-site';
+  const allowed = (r.allow ?? []).map(compiles);
+  if (allowed.some((x) => x === null)) return 'allow-regex';
+  if ((r.allow as string[] | undefined)?.some((p) => NESTED_QUANTIFIER.test(p)))
+    return 'allow-nested-quantifier';
+  if (allowed.some((x) => CLOSED_SAMPLES.some((p) => x!.test(p)))) return 'allow-opens-closed-page';
+  if (!validGroups(r.groups, site === 'youtube')) return 'groups';
   const regexes = r.deny.map(compiles);
   if (regexes.some((x) => x === null)) return 'regex';
   if (r.deny.some((p) => NESTED_QUANTIFIER.test(p))) return 'deny-nested-quantifier';
@@ -120,6 +178,9 @@ export const pick = (r: HideList): HideList => ({
   minExtensionVersion: r.minExtensionVersion,
   hide: r.hide,
   deny: r.deny,
+  ...(r.self === undefined ? {} : { self: r.self }),
+  ...(r.allow === undefined ? {} : { allow: r.allow }),
+  ...(r.groups?.comments === undefined ? {} : { groups: { comments: r.groups.comments } }),
 });
 
 export function validateHideList(

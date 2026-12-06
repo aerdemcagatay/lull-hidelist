@@ -6,11 +6,23 @@ import { fileURLToPath } from 'node:url';
 import { checkList, cssSelectors, firstUnsupported } from './validate.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+const YT = { schema: 1, site: 'youtube', version: 1, updated: '2026-12-06', minExtensionVersion: '0.0.0', hide: ['ytd-shorts'], deny: [], notes: {} };
 const load = (site: string) => JSON.parse(readFileSync(`${root}v1/${site}.json`, 'utf8'));
 
 test('committed files pass against version 0', () => {
   assert.equal(checkList(load('instagram'), 'instagram', 0), null);
   assert.equal(checkList(load('x'), 'x', 0), null);
+  assert.equal(checkList(YT, 'youtube', 0), null);
+});
+
+test('a custom-element selector fails in x.json and passes in youtube.json', () => {
+  assert.equal(checkList({ ...load('x'), hide: ['ytd-shorts'] }, 'x', 0), 'selector');
+  assert.equal(checkList({ ...YT, hide: ['ytd-shorts'] }, 'youtube', 0), null);
+});
+
+test('a non-empty allow fails in x.json and youtube.json', () => {
+  assert.notEqual(checkList({ ...load('x'), allow: ['^/a/$'] }, 'x', 0), null);
+  assert.notEqual(checkList({ ...YT, allow: ['^/a/$'] }, 'youtube', 0), null);
 });
 
 test('a file with a lower or equal version fails', () => {
@@ -59,4 +71,10 @@ test('the CSS check covers note selectors as the extension uses them (::before)'
   assert.deepEqual(cssSelectors({ hide: ['a.ok'] }), ['a.ok']);
   assert.equal(await firstUnsupported(cssSelectors(list)), 1);
   assert.equal(await firstUnsupported(cssSelectors(load('x'))), -1);
+  assert.equal(await firstUnsupported(cssSelectors(YT)), -1);
+});
+
+test('the CSS check also covers comment groups and the self selector', () => {
+  const list = { hide: ['a.h'], groups: { comments: ['a.c'] }, self: 'a.s' };
+  assert.deepEqual(cssSelectors(list), ['a.h', 'a.c', 'a.s']);
 });

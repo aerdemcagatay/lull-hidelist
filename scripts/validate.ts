@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { chromium } from '@playwright/test';
 import { hideListFailure } from './hidelist-validate.ts';
 
-const SITES = ['instagram', 'x'] as const;
+const SITES = ['instagram', 'x', 'youtube'] as const;
 type Site = (typeof SITES)[number];
 const LIVE = 'https://aerdemcagatay.github.io/lull-hidelist/v1';
 // Any real extension is older than this, so minExtensionVersion only has to be well formed.
@@ -30,9 +30,19 @@ export async function liveList(site: Site): Promise<{ version: number; raw: unkn
   return { version: v, raw };
 }
 
-/** Every selector the extension feeds to CSS: hide rules, and note keys as `::before`. */
-export function cssSelectors(list: { hide: string[]; notes?: Record<string, string> }): string[] {
-  return [...list.hide, ...Object.keys(list.notes ?? {}).map((s) => `${s}::before`)];
+/** Every selector the extension feeds to CSS: hide rules, note keys as `::before`, comment groups and `self`. */
+export function cssSelectors(list: {
+  hide: string[];
+  notes?: Record<string, string>;
+  groups?: { comments?: string[] };
+  self?: string;
+}): string[] {
+  return [
+    ...list.hide,
+    ...Object.keys(list.notes ?? {}).map((s) => `${s}::before`),
+    ...(list.groups?.comments ?? []),
+    ...(list.self === undefined ? [] : [list.self]),
+  ];
 }
 
 /** Index of the first selector Chromium cannot parse, or -1. */
@@ -51,7 +61,8 @@ export async function firstUnsupported(selectors: string[]): Promise<number> {
 
 async function main(offline: boolean): Promise<number> {
   let failed = false;
-  for (const site of SITES) {
+  // youtube.json is published in the next commit; until then it is not validated.
+  for (const site of SITES.slice(0, 2)) {
     const raw = JSON.parse(readFileSync(new URL(`../v1/${site}.json`, import.meta.url), 'utf8'));
     const live = offline ? null : await liveList(site);
     const rule =

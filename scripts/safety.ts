@@ -1,9 +1,25 @@
-// copied from lull@8071b58
+// copied from lull@24ea713
 // No imports: this file is copied verbatim to another repo.
-type SiteName = 'instagram' | 'x';
+type SiteName = 'instagram' | 'x' | 'youtube';
 
 export const SAFETY_PATHS: Record<SiteName, string[]> = {
-  instagram: ['^/direct/', '^/accounts/(?!activity/)', '^/challenge/'],
+  instagram: [
+    '^/direct/',
+    '^/accounts/(?!activity/)',
+    '^/challenge/',
+    '^/auth_platform/',
+    '^/consent/',
+  ],
+  youtube: [
+    '^/account',
+    '^/signin',
+    '^/logout',
+    '^/upload',
+    '^/channel_switcher',
+    '^/create_channel',
+    '^/paid_memberships',
+    '^/purchases',
+  ],
   x: [
     '^/i/flow/',
     '^/i/jf/',
@@ -26,7 +42,9 @@ export const SAFETY_SAMPLES: Record<SiteName, string[]> = {
     '/accounts/login/',
     '/accounts/edit/',
     '/challenge/x/',
+    '/auth_platform/a/',
   ],
+  youtube: ['/account/', '/signin/', '/upload/'],
   x: [
     '/messages/',
     '/i/chat/',
@@ -41,6 +59,7 @@ export const SAFETY_SAMPLES: Record<SiteName, string[]> = {
 const DM_PATHS: Record<SiteName, string[]> = {
   instagram: ['^/direct/'],
   x: ['^/messages/', '^/i/chat/'],
+  youtube: [],
 };
 
 function anyMatch(patterns: string[], path: string): boolean {
