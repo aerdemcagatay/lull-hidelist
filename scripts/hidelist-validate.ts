@@ -1,4 +1,4 @@
-// copied from lull@24ea713
+// copied from lull@4a0fc37
 // Imports only ./safety: this file is copied verbatim to another repo.
 import { SAFETY_SAMPLES } from './safety.ts';
 
@@ -35,8 +35,21 @@ function outsideParens(s: string): string {
   }
   return s;
 }
+// Unbalanced ()/[] or an unpaired quote would be auto-closed by CSS.supports but break the stylesheet.
+function balanced(s: string): boolean {
+  const open: string[] = [];
+  let quote = '';
+  for (const c of s) {
+    if (quote) {
+      if (c === quote) quote = '';
+    } else if (c === "'" || c === '"') quote = c;
+    else if (c === '(' || c === '[') open.push(c === '(' ? ')' : ']');
+    else if ((c === ')' || c === ']') && open.pop() !== c) return false;
+  }
+  return !quote && open.length === 0;
+}
 export function isSafeSelector(s: string, customElements = false): boolean {
-  if (BAD_CHARS.some((c) => s.includes(c))) return false;
+  if (BAD_CHARS.some((c) => s.includes(c)) || !balanced(s)) return false;
   const lower = s.toLowerCase().replace(/\[[^\]]*\]/g, '[]');
   const specific =
     /[[.#]/.test(lower) || (customElements && CUSTOM_ELEMENT.test(outsideParens(lower)));
