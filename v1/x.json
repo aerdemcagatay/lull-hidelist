@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "site": "x",
-  "version": 3,
+  "version": 4,
   "updated": "2026-11-30",
   "minExtensionVersion": "0.0.0",
   "hide": [
@@ -15,6 +15,14 @@
   ],
   "deny": ["^/explore/", "^/i/trends/"],
   "notes": {
-    "html[data-lull-route=home] [data-testid=primaryColumn]:has([role=tablist] > [role=presentation]:first-child [role=tab][aria-selected=true]) section[role=region]": "Tap Following once; X remembers it."
+    "html[data-lull-route=home] [data-testid=primaryColumn]:has([role=tablist] > [role=presentation]:first-child [role=tab][aria-selected=true]) section[role=region]": "Tap Following once; X remembers it.",
+    "html[data-lull-comments][data-lull-route=status] [data-testid=primaryColumn] section[role=region]": "Replies hidden by Lull"
+  },
+  "groups": {
+    "comments": [
+      "html[data-lull-route=status] [data-testid=cellInnerDiv]:has(article[tabindex='-1']) ~ [data-testid=cellInnerDiv]",
+      "html[data-lull-route=status] [data-testid=cellInnerDiv]:has([data-testid=tweetTextarea_0])",
+      "[data-testid=reply]"
+    ]
   }
 }

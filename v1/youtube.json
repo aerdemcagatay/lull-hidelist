@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "site": "youtube",
+  "version": 2,
+  "updated": "2026-12-06",
+  "minExtensionVersion": "0.0.0",
+  "hide": [
+    "ytd-watch-flexy #secondary #related",
+    "ytd-reel-shelf-renderer",
+    "ytm-reel-shelf-renderer",
+    "ytd-rich-shelf-renderer[is-shorts]",
+    "grid-shelf-view-model:has(ytm-shorts-lockup-view-model)",
+    "ytd-shorts",
+    "yt-tab-shape:has(a[href$='/shorts'])",
+    "ytd-watch-flexy .ytp-endscreen-content",
+    "ytm-watch .ytp-endscreen-content",
+    "ytm-watch ytm-item-section-renderer[section-identifier=related-items]"
+  ],
+  "deny": ["^/$", "^/shorts/", "^/feed/(trending|explore)/", "^/gaming/"],
+  "groups": {
+    "comments": [
+      "ytd-watch-flexy ytd-comments#comments",
+      "ytm-watch ytm-item-section-renderer[section-identifier=comments]"
+    ]
+  },
+  "notes": {
+    "html[data-lull-comments] ytd-watch-flexy #below": "Comments hidden by Lull",
+    "html[data-lull-comments] ytm-watch ytm-single-column-watch-next-results-renderer": "Comments hidden by Lull",
+    "ytd-watch-flexy .html5-video-player:has(.ytp-autonav-toggle-button[aria-checked=true])": "Turn off Autoplay once; YouTube remembers it."
+  }
+}

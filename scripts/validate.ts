@@ -61,8 +61,7 @@ export async function firstUnsupported(selectors: string[]): Promise<number> {
 
 async function main(offline: boolean): Promise<number> {
   let failed = false;
-  // youtube.json is published in the next commit; until then it is not validated.
-  for (const site of SITES.slice(0, 2)) {
+  for (const site of SITES) {
     const raw = JSON.parse(readFileSync(new URL(`../v1/${site}.json`, import.meta.url), 'utf8'));
     const live = offline ? null : await liveList(site);
     const rule =

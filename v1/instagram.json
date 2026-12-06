@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "site": "instagram",
-  "version": 3,
+  "version": 4,
   "updated": "2026-11-30",
   "minExtensionVersion": "0.0.0",
   "hide": [
@@ -10,7 +10,21 @@
     "[data-testid=suggested-post]",
     "[data-testid=suggested-for-you]",
     "a[href$='/liked_by/']",
-    "[data-testid=view-count]"
+    "[data-testid=view-count]",
+    "nav a[href^='/explore/search']"
   ],
-  "deny": ["^/(\\?.*)?$", "^/reels/", "^/explore/$"]
+  "deny": ["^/(\\?.*)?$", "^/reels/", "^/explore/$"],
+  "self": "nav a[href]:has(img)",
+  "allow": [],
+  "groups": {
+    "comments": [
+      "article[role=presentation] ul:has(> li:first-child h1) > li:not(:first-child)",
+      "a[href$='/comments/']",
+      "div[role=button]:has(svg[aria-label=Comment])",
+      "form:has(textarea[aria-label='Add a comment\u2026'])"
+    ]
+  },
+  "notes": {
+    "html[data-lull-comments] main[role=main] article[role=presentation] ul:has(> li:first-child h1)": "Comments hidden by Lull"
+  }
 }
