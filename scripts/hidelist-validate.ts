@@ -1,4 +1,4 @@
-// copied from lull@4a0fc37
+// copied from lull@20c8992
 // Imports only ./safety: this file is copied verbatim to another repo.
 import { SAFETY_SAMPLES } from './safety.ts';
 
@@ -51,9 +51,11 @@ function balanced(s: string): boolean {
 export function isSafeSelector(s: string, customElements = false): boolean {
   if (BAD_CHARS.some((c) => s.includes(c)) || !balanced(s)) return false;
   const lower = s.toLowerCase().replace(/\[[^\]]*\]/g, '[]');
-  const specific =
-    /[[.#]/.test(lower) || (customElements && CUSTOM_ELEMENT.test(outsideParens(lower)));
-  return specific && !BROAD_TOKEN.test(lower);
+  const flat = outsideParens(lower);
+  const specific = /[[.#]/.test(lower) || (customElements && CUSTOM_ELEMENT.test(flat));
+  // A target that is only pseudo-classes (`:not(.x)`, `:has(.x)`) also matches <html> and <body>.
+  const subject = /[^\s>+~]*$/.exec(flat.trim())![0]; // the last compound
+  return specific && !subject.startsWith(':') && !BROAD_TOKEN.test(lower);
 }
 
 // Pages no deny pattern may match, so a broad pattern cannot blank the whole site.

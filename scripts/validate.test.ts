@@ -32,6 +32,13 @@ test('unbalanced brackets and unpaired quotes fail the selector rule', () => {
     assert.equal(checkList({ ...load('x'), hide: [s] }, 'x', 0), 'selector', s);
 });
 
+test('a selector whose target is only a pseudo-class fails (it would match html/body)', () => {
+  for (const s of [':not(.zz)', ':has(.x)', ':where(:not(#a))', ':scope', '.a :not(.b)'])
+    assert.equal(checkList({ ...load('x'), hide: [s] }, 'x', 0), 'selector', s);
+  for (const s of ['.a:not(.b)', 'div.x', "form:has(textarea[aria-label='x'])"])
+    assert.equal(checkList({ ...load('x'), hide: [s] }, 'x', 0), null, s);
+});
+
 test('a non-empty allow fails in x.json and youtube.json', () => {
   assert.notEqual(checkList({ ...load('x'), allow: ['^/a/$'] }, 'x', 0), null);
   assert.notEqual(checkList({ ...load('youtube'), allow: ['^/a/$'] }, 'youtube', 0), null);
