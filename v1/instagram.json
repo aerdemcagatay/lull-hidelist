@@ -1,15 +1,18 @@
 {
   "schema": 1,
   "site": "instagram",
-  "version": 4,
-  "updated": "2026-12-06",
+  "version": 5,
+  "updated": "2026-12-15",
   "minExtensionVersion": "0.0.0",
   "hide": [
-    "a[href^='/reels/']",
-    "a[href^='/explore/']:not([href^='/explore/tags/']):not([href^='/explore/search/'])",
+    "a[href^='/reels/']:not(article a)",
+    "a[href^='/explore/']:not([href^='/explore/tags/']):not([href^='/explore/search/']):not(article a)",
     "[data-testid=suggested-post]",
     "[data-testid=suggested-for-you]",
     "a[href$='/liked_by/']",
+    "section span:has(svg[aria-label=Like]) + span[role=button]",
+    "section span:has(svg[aria-label=Unlike]) + span[role=button]",
+    "section div[role=button]:has(svg[aria-label=Repost]) + span[role=button]",
     "[data-testid=view-count]",
     "nav a[href^='/explore/search']"
   ],
@@ -21,6 +24,7 @@
       "article[role=presentation] ul:has(> li:first-child h1) > li:not(:first-child)",
       "a[href$='/comments/']",
       "div[role=button]:has(svg[aria-label=Comment])",
+      "section span:has(svg[aria-label=Comment]) + span[role=button]",
       "form:has(textarea[aria-label='Add a comment\u2026'])"
     ]
   },
