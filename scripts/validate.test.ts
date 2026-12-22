@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { checkList, cssSelectors, firstUnsupported } from './validate.ts';
+import { checkList, cssSelectors, firstUnsupported, icuFailure } from './validate.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const load = (site: string) => JSON.parse(readFileSync(`${root}v1/${site}.json`, 'utf8'));
@@ -96,4 +96,29 @@ test('the CSS check covers note selectors as the extension uses them (::before)'
 test('the CSS check also covers comment groups and the self selector', () => {
   const list = { hide: ['a.h'], groups: { comments: ['a.c'] }, self: 'a.s' };
   assert.deepEqual(cssSelectors(list), ['a.h', 'a.c', 'a.s']);
+});
+
+const loadIos = (site: string) => JSON.parse(readFileSync(`${root}ios/v1/${site}.json`, 'utf8'));
+
+test('validates ios lists with webkit', { timeout: 60000 }, async () => {
+  for (const site of ['instagram', 'x', 'youtube'] as const) {
+    const list = loadIos(site);
+    assert.equal(checkList(list, site, 0), null, site);
+    assert.equal(icuFailure(list), null, site);
+    assert.equal(await firstUnsupported(cssSelectors(list), 'webkit'), -1, site);
+  }
+  const bad = { hide: ['a.ok', 'a:not-a-real-pseudo'] };
+  assert.equal(await firstUnsupported(cssSelectors(bad), 'webkit'), 1);
+});
+
+test('ios regexes ICU rejects are refused: literal { and [^]', () => {
+  const x = loadIos('x');
+  assert.equal(icuFailure({ ...x, deny: ['^/a{'] }), 'icu-regex');
+  assert.equal(icuFailure({ ...x, deny: ['^/a[^]b'] }), 'icu-regex');
+  assert.equal(icuFailure({ ...x, deny: ['^/a{2}$', '^/a{1,3}', '^/a\\{', '^/[{]'] }), null);
+});
+
+test('CLI --offline also validates ios/v1', () => {
+  const r = spawnSync(process.execPath, ['scripts/validate.ts', '--offline'], { cwd: root, encoding: 'utf8' });
+  assert.match(r.stdout, /ok ios\/x/);
 });

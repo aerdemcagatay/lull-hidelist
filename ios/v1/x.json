@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "site": "x",
+  "version": 1,
+  "updated": "2026-12-22",
+  "minExtensionVersion": "0.0.0",
+  "hide": [
+    "[data-testid=sidebarColumn] [data-testid=trend]",
+    "[data-testid=sidebarColumn] [data-testid=UserCell]",
+    "[data-testid='reply'] span",
+    "[data-testid='like'] span",
+    "[data-testid='retweet'] span",
+    "html[data-lull-route=home] [data-testid=primaryColumn] [role=tablist] > [role=presentation]:first-child",
+    "html[data-lull-route=home] [data-testid=primaryColumn]:has([role=tablist] > [role=presentation]:first-child [role=tab][aria-selected=true]) [data-testid=cellInnerDiv]"
+  ],
+  "deny": ["^/explore/", "^/i/trends/"],
+  "notes": {
+    "html[data-lull-route=home] [data-testid=primaryColumn]:has([role=tablist] > [role=presentation]:first-child [role=tab][aria-selected=true]) section[role=region]": "Tap Following once; X remembers it.",
+    "html[data-lull-comments][data-lull-route=status] [data-testid=primaryColumn] section[role=region]": "Replies hidden by Lull"
+  },
+  "groups": {
+    "comments": [
+      "html[data-lull-route=status] [data-testid=cellInnerDiv]:has(article[tabindex='-1']) ~ [data-testid=cellInnerDiv]",
+      "html[data-lull-route=status] [data-testid=cellInnerDiv]:has([data-testid=tweetTextarea_0])",
+      "[data-testid=reply]"
+    ]
+  }
+}

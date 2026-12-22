@@ -18,6 +18,15 @@ nothing deploys.
    (`--offline` skips the live version check).
 4. Push to `main`.
 
+## Mobile lists
+
+`ios/v1/<site>.json` are the lists for Lull on iPhone, served at
+`https://aerdemcagatay.github.io/lull-hidelist/ios/v1/<site>.json`. Same format and ship/rollback
+steps as above (own `version`, checked against the live `ios/v1` file). They are validated with
+WebKit (`CSS.supports` in Playwright `webkit`, so run `npx playwright install chromium webkit`),
+and regexes in `deny`/`allow` must also compile in Apple's ICU engine: a literal `{` (escape it as
+`\{`) and `[^]` are rejected. The app bundles the same files.
+
 ## Roll back
 
 Republish the old content with a HIGHER `version`. Clients ignore any version that is not
@@ -27,7 +36,7 @@ number does not work.
 ## Setup
 
 In the repo settings, set Pages source to "GitHub Actions" (never "Deploy from branch").
-The workflow publishes only `v1/*.json` and root `*.html`.
+The workflow publishes only `v1/*.json`, `ios/v1/*.json` and root `*.html`.
 
 `scripts/hidelist-validate.ts` and `scripts/safety.ts` are copies from the lull repo; do not
 edit them here.

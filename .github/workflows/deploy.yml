@@ -17,7 +17,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: npm test
       - run: node scripts/validate.ts
   deploy:
@@ -32,10 +32,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      # Publish only v1/*.json and root *.html, never scripts/, node_modules/ or package.json.
+      # Publish only v1/*.json, ios/v1/*.json and root *.html, never scripts/, node_modules/ or package.json.
       - run: |
-          mkdir -p _site/v1
+          mkdir -p _site/v1 _site/ios/v1
           cp v1/*.json _site/v1/
+          cp ios/v1/*.json _site/ios/v1/
           shopt -s nullglob
           for f in *.html; do cp "$f" _site/; done
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
